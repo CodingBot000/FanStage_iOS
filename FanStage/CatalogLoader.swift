@@ -22,9 +22,28 @@ import SwiftUI
 }
 
 struct CatalogGate<Content: View>: View {
-    @StateObject private var loader = CatalogLoader()
+    @StateObject private var loader: CatalogLoader
     @State private var retryCount = 0
     let content: ([Artist]) -> Content
+    init(@ViewBuilder content: @escaping ([Artist]) -> Content) {
+        self.content = content
+        #if DEBUG
+        let mode = ProcessInfo.processInfo.environment["FANSTAGE_UI_TEST_CATALOG"]
+        if mode == "fail_once" {
+            var failed = false
+            _loader = StateObject(wrappedValue: CatalogLoader {
+                if !failed { failed = true; throw URLError(.cannotLoadFromNetwork) }
+                return Artist.all
+            })
+            return
+        }
+        if mode == "empty" {
+            _loader = StateObject(wrappedValue: CatalogLoader { [] })
+            return
+        }
+        #endif
+        _loader = StateObject(wrappedValue: CatalogLoader())
+    }
     var body: some View {
         ZStack {
             switch loader.state {

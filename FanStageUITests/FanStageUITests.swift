@@ -129,4 +129,21 @@ final class FanStageUITests: XCTestCase {
         app.tabBars.buttons["메시지"].tap()
         XCTAssertTrue(app.staticTexts["우리의 공간에 오신 것을 환영해요!"].firstMatch.waitForExistence(timeout: 5))
     }
+    func testCatalogFailureAndRetryUI() {
+        let app = XCUIApplication()
+        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launchEnvironment["FANSTAGE_UI_TEST_CATALOG"] = "fail_once"
+        app.launch()
+        XCTAssertTrue(app.staticTexts["Could not load content."].waitForExistence(timeout: 10))
+        app.buttons["Try again"].tap()
+        XCTAssertTrue(app.staticTexts["Find your moment"].waitForExistence(timeout: 5))
+    }
+    func testEmptyCommunityUI() {
+        let app = XCUIApplication()
+        app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launchEnvironment["FANSTAGE_UI_TEST_CATALOG"] = "empty"
+        app.launch()
+        app.tabBars.buttons["Community"].tap()
+        XCTAssertTrue(app.staticTexts["No posts yet."].waitForExistence(timeout: 10))
+    }
 }

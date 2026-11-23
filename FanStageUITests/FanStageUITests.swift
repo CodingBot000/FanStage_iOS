@@ -18,18 +18,23 @@ final class FanStageUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Community"].waitForExistence(timeout: 5))
         app.buttons["Paper Lantern"].firstMatch.tap()
         XCTAssertTrue(app.navigationBars["Paper Lantern"].waitForExistence(timeout: 5))
+        app.buttons["Notices"].tap()
+        XCTAssertTrue(app.staticTexts["Welcome to the community"].waitForExistence(timeout: 5))
         app.navigationBars.buttons.element(boundBy: 0).tap()
         app.tabBars.buttons["Media"].tap()
         XCTAssertTrue(app.staticTexts["Videos & moments"].waitForExistence(timeout: 5))
         app.buttons["Replay"].firstMatch.tap()
         XCTAssertTrue(app.buttons["Watch replay"].exists)
         app.tabBars.buttons["Messages"].tap()
+        XCTAssertEqual(app.staticTexts.matching(identifier: "Unread").count, 3)
         app.cells.firstMatch.tap()
         let field = app.textFields["Message"]
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         field.tap(); field.typeText("Hello FanStage")
         app.buttons["Send"].tap()
         XCTAssertTrue(app.staticTexts["Hello FanStage"].waitForExistence(timeout: 5))
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertEqual(app.staticTexts.matching(identifier: "Unread").count, 2)
     }
     func testServerDraftRemainsBeforeConnection() {
         let app = XCUIApplication()

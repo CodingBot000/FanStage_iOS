@@ -63,3 +63,9 @@
 "Discard" = "Discard";
 "This message may have been delivered. Discarding it removes the local retry state." = "This message may have been delivered. Discarding it removes the local retry state.";
 "Pending messages remain available while the app is open, but are lost when it closes." = "Pending messages remain available while the app is open, but are lost when it closes.";
+"Community sections" = "Community sections";
+"Posts" = "Posts";
+"Notices" = "Notices";
+"Welcome to the community" = "Welcome to the community";
+"This is a fictional community for the local demo." = "This is a fictional community for the local demo.";
+"Unread" = "Unread";

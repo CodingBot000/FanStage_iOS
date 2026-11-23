@@ -456,4 +456,12 @@ import XCTest
         XCTAssertFalse(chat.gapUnresolved)
         chat.stop()
     }
+    func testConversationReadStateIsScopedPerArtist() {
+        let store = FanStore()
+        let artist = Artist.all[0]
+        XCTAssertTrue(store.unreadArtists.contains(artist.id))
+        store.markRead(artist)
+        XCTAssertFalse(store.unreadArtists.contains(artist.id))
+        XCTAssertTrue(store.unreadArtists.contains(Artist.all[1].id))
+    }
 }

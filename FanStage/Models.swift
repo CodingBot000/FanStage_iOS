@@ -26,6 +26,8 @@ struct Message: Identifiable {
 @MainActor final class FanStore: ObservableObject {
     @Published var posts = Artist.all.map { Post(id: "post-\($0.id)", artist: $0) }
     @Published var conversations = Dictionary(uniqueKeysWithValues: Artist.all.map { ($0.id, [Message(text: "Welcome to our space!", isOwn: false)]) })
+    @Published private(set) var unreadArtists: Set<String> = Set(Artist.all.map(\.id))
+    func markRead(_ artist: Artist) { unreadArtists.remove(artist.id) }
     private var chats: [String: ChatSession] = [:]
     func chat(for room: String) -> ChatSession {
         if let existing = chats[room] { return existing }

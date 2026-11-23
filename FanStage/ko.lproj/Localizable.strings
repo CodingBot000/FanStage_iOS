@@ -63,3 +63,9 @@
 "Discard" = "삭제";
 "This message may have been delivered. Discarding it removes the local retry state." = "메시지가 이미 전송되었을 수 있습니다. 삭제하면 이 기기의 재시도 정보가 사라집니다.";
 "Pending messages remain available while the app is open, but are lost when it closes." = "앱을 사용하는 동안에는 전송 대기 메시지가 유지되지만, 앱을 종료하면 사라집니다.";
+"Community sections" = "커뮤니티 섹션";
+"Posts" = "게시물";
+"Notices" = "공지";
+"Welcome to the community" = "커뮤니티에 오신 것을 환영합니다";
+"This is a fictional community for the local demo." = "이곳은 로컬 데모를 위한 가상 커뮤니티입니다.";
+"Unread" = "읽지 않음";

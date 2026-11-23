@@ -39,11 +39,19 @@ struct DiscoverView: View {
 struct CommunityView: View {
     @EnvironmentObject var store: FanStore
     var artist: Artist? = nil
+    @State private var selectedTab = 0
     var body: some View {
         ScrollView { LazyVStack(spacing: 18) {
             if artist == nil { ScrollView(.horizontal, showsIndicators: false) { HStack { ForEach(Artist.all) { item in NavigationLink(item.name) { CommunityView(artist: item) }.buttonStyle(.bordered) } } } }
-            ForEach(store.posts.filter { artist == nil || $0.artist.id == artist?.id }) { post in
-                NavigationLink { PostView(id: post.id) } label: { PostCard(post: post) }.buttonStyle(.plain)
+            if artist != nil {
+                Picker("Community sections", selection: $selectedTab) { Text("Posts").tag(0); Text("Notices").tag(1) }.pickerStyle(.segmented)
+            }
+            if artist != nil && selectedTab == 1 {
+                VStack(alignment: .leading, spacing: 8) { Text("Welcome to the community").font(.headline); Text("This is a fictional community for the local demo.") }.frame(maxWidth: .infinity, alignment: .leading).padding().background(.white, in: RoundedRectangle(cornerRadius: 20))
+            } else {
+                ForEach(store.posts.filter { artist == nil || $0.artist.id == artist?.id }) { post in
+                    NavigationLink { PostView(id: post.id) } label: { PostCard(post: post) }.buttonStyle(.plain)
+                }
             }
         }.padding(20) }.background(Color.canvas).navigationTitle(artist?.name ?? "Community")
     }
@@ -92,7 +100,7 @@ struct MediaView: View {
 struct MessagesView: View {
     @EnvironmentObject var store: FanStore
     var body: some View { List(Artist.all) { artist in NavigationLink { ConversationView(artist: artist) } label: {
-        HStack { Artwork(artist: artist, variant: "cover").frame(width: 56, height: 56).clipShape(Circle()); VStack(alignment: .leading) { Text(artist.name).font(.headline); Text(store.conversations[artist.id]?.last?.text ?? "Welcome to our space!").foregroundStyle(.secondary) } }
+        HStack { Artwork(artist: artist, variant: "cover").frame(width: 56, height: 56).clipShape(Circle()); VStack(alignment: .leading) { Text(artist.name).font(.headline); Text(store.conversations[artist.id]?.last?.text ?? "Welcome to our space!").foregroundStyle(.secondary) }; Spacer(); if store.unreadArtists.contains(artist.id) { Text("Unread").font(.caption).foregroundStyle(Color.plum) } }
     } }.navigationTitle("Messages") }
 }
 struct ConversationView: View {
@@ -102,6 +110,6 @@ struct ConversationView: View {
     var body: some View {
         ScrollView { LazyVStack(alignment: .leading, spacing: 12) { ForEach(store.conversations[artist.id] ?? []) { message in
             HStack { if message.isOwn { Spacer() }; Text(message.text).padding(12).background(message.isOwn ? Color.plum.opacity(0.18) : Color.gray.opacity(0.12), in: RoundedRectangle(cornerRadius: 16)); if !message.isOwn { Spacer() } }
-        } }.padding() }.safeAreaInset(edge: .bottom) { HStack { TextField("Message", text: $text); Button("Send") { store.send(artist, text: text); text = "" } }.padding().background(.bar) }.navigationTitle(artist.name).navigationBarTitleDisplayMode(.inline)
+        } }.padding() }.safeAreaInset(edge: .bottom) { HStack { TextField("Message", text: $text); Button("Send") { store.send(artist, text: text); text = "" } }.padding().background(.bar) }.navigationTitle(artist.name).navigationBarTitleDisplayMode(.inline).onAppear { store.markRead(artist) }
     }
 }

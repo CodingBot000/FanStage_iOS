@@ -33,3 +33,24 @@ UI 검증에서 기존 조건을 완화하지 않고 동일 제목 선택 모호
 ## 후속 진행 — 2026-11-23
 
 사용자는 자원 관찰 범위로 기존 120초 실행을 유지하기로 결정했다. 이 관찰은 누수 부재나 더 긴 운영 시간의 안정성을 증명하지 않는다. 추가로 플레이어 대기 상태를 표시하고, 소스가 바뀐 뒤 이전 항목의 지연 오류가 새 항목에 반영되지 않도록 관찰자 소유권을 보완했다. 가상 콘텐츠의 한국어 표시와 커뮤니티 빈 상태를 추가했다.
+
+## 후속 화면·재생 검증 — 2026-11-23
+
+코드·테스트 기준 `e41441bd22af951f3bbf1321cdd13f3b4e255c6c`. 사용자는 120초 자원 관찰을 유지하기로 결정했다. 추가 장시간 안정성을 주장하지 않는다.
+
+- `CatalogLoader`/`CatalogGate`가 Discover·Community·Media의 로컬 아티스트 카탈로그를 불러오며 로딩·오류·재시도를 표시한다. 기본 소스는 메모리 내 가상 데이터다. 실제 실패 경로는 테스트에서 주입했으며 운영 서버의 실패 사례는 아니다. `testCatalogLoaderFailureAndRetry`, `testCatalogLoaderIgnoresCancelledResult`, `testCatalogLoaderIgnoresOlderCompletedRequest`, `testCatalogFailureAndRetryUI`, `testEmptyCommunityUI` 통과.
+- 커뮤니티의 빈 상태와 Android의 아티스트 커버·프로필에 대응하는 헤더를 추가했다. 시각적 동등성의 실제 캡처 비교는 수행하지 않았다.
+- 가상 아티스트 제목·환영 문구를 한국어로 표시하고 LIVE 화면의 버퍼링 상태를 추가했다. 재생 항목 교체 시 이전 항목의 지연 오류와 관찰자가 새 상태를 오염시키지 않도록 소유 항목을 확인한다. `testReplacingFailedPlaybackDoesNotSurfaceStaleError`, `testKoreanDemoContentAndPlayback` 통과. 전체 화면 열기·닫기는 확인했으나 전환 전후 재생 위치 보존은 별도 검증이 필요하다.
+- 세 LIVE 룸의 선택형 로컬 MP4 경로를 Android와 매핑했다. `testLiveRoomsMapToExistingLocalDemoVideos`는 URL을 확인하며, 개인 MP4를 사용한 실제 재생 검증은 하지 않았다.
+
+| 명령 | 결과 | 로그·결과 |
+|---|---|---|
+| `FANSTAGE_DERIVED_DATA=/tmp/FanStagePhase3CloseAllDerived FANSTAGE_TEST_SELECTION='-only-testing:FanStageUITests' scripts/test-local-chat.sh` | 종료 0, PASS 6 / FAIL 0 / SKIP 0 | `/tmp/FanStagePhase3CloseAllUIXcode.log`, `/tmp/FanStagePhase3CloseAllDerived/Logs/Test/Test-FanStage-2026.11.23_19-55-45-+0900.xcresult` |
+| `FANSTAGE_DERIVED_DATA=/tmp/FanStagePhase3CloseAllDerived scripts/test-local-chat.sh` | 종료 0, PASS 28 / FAIL 0 / SKIP 6 | `/tmp/FanStagePhase3CloseAllServerXcode.log`, `/tmp/FanStagePhase3CloseAllDerived/Logs/Test/Test-FanStage-2026.11.23_19-58-24-+0900.xcresult`. 소켓 fixture 4·HLS 1·관찰 1 미설정 |
+| `xcodebuild ... -only-testing:FanStageTests test` | 종료 0, PASS 26 / FAIL 0 / SKIP 8 | `/tmp/FanStagePhase3CloseAllUnit.log`, `/tmp/FanStagePhase3CloseAllUnit.xcresult`; 서버 2·소켓 fixture 4·HLS 1·관찰 1 미설정 |
+| `xcodebuild ... build`, `xcodebuild ... -configuration Release build`, `xcodebuild ... analyze` | 각각 종료 0, PASS | `/tmp/FanStagePhase3CloseAllBuild.log`, `/tmp/FanStagePhase3CloseAllRelease.log`, `/tmp/FanStagePhase3CloseAllAnalyze.log` |
+| `FANSTAGE_DERIVED_DATA=/tmp/FanStagePhase3CloseAllDerived scripts/test-hls.sh` | 종료 0; 단위 PASS 27 / FAIL 0 / SKIP 7, UI PASS 5 / FAIL 0 / SKIP 1 | `/tmp/FanStagePhase3CloseAllHLSXcode.log`, `/tmp/FanStagePhase3CloseAllDerived/Logs/Test/Test-FanStage-2026.11.23_19-59-06-+0900.xcresult`. HLS 재생·자막 포함, 채팅 서버·소켓 fixture·관찰은 미설정 |
+
+같은 테스트의 여러 실행은 합산하지 않는다. 서버·소켓·2분 관찰은 위의 별도 fixture 결과를 따른다. `scripts/test-hls.sh`는 동시에 켜진 다른 시뮬레이터의 설정을 변경하지 않도록 선택된 iPhone에만 fixture 환경값을 적용한다.
+
+**Phase 3: PARTIAL.** Android의 정확한 해상도 선택과 iOS의 최대 비트레이트 설정은 동일한 보장을 제공하지 않아 처리 방향을 사용자에게 확인 중이다. 기본 영상도 Android의 합성 HLS를 변환한 MP4다. 취소된 실제 소켓에 이전 응답이 전달됐는지, 전환 중 정확한 재생 위치와 Android 화면의 시각적 동등성은 확인하지 못했다.

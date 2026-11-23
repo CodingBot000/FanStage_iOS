@@ -58,7 +58,15 @@ struct CommunityView: View {
     var body: some View {
         ScrollView { LazyVStack(spacing: 18) {
             if artist == nil { ScrollView(.horizontal, showsIndicators: false) { HStack { ForEach(artists) { item in NavigationLink(item.name) { CommunityView(artist: item) }.buttonStyle(.bordered) } } } }
-            if artist != nil {
+            if let artist {
+                ZStack(alignment: .bottomLeading) {
+                    Artwork(artist: artist, variant: "cover").frame(height: 240).clipped()
+                    LinearGradient(colors: [.clear, .black.opacity(0.78)], startPoint: .center, endPoint: .bottom)
+                    HStack(spacing: 12) {
+                        Artwork(artist: artist).frame(width: 60, height: 60).clipShape(Circle())
+                        VStack(alignment: .leading) { Text(artist.name).font(.title2.bold()); Text("Community").font(.caption.bold()) }.foregroundStyle(.white)
+                    }.padding(16)
+                }.frame(height: 240).clipShape(RoundedRectangle(cornerRadius: 24))
                 Picker("Community sections", selection: $selectedTab) { Text("Posts").tag(0); Text("Notices").tag(1) }.pickerStyle(.segmented)
             }
             if artist != nil && selectedTab == 1 {

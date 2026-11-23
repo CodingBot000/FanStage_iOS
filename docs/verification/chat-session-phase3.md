@@ -13,3 +13,19 @@ Android 데이터와 화면 계약을 대조해 아티스트 커뮤니티의 게
 `testLocalSocketLifecycleObservationWhenConfigured`는 루프백 WebSocket 연결·중단을 120초간 227회 반복했다. 테스트 프로세스 상주 메모리 최초 304,283,648바이트·최종 258,703,360바이트·관측 최대 317,014,016바이트. `/tmp/FanStagePhase3Observe.WS6hIr/xcodebuild.log`, `/tmp/FanStagePhase3Observe.WS6hIr/Observation.xcresult`. 이는 단일 시뮬레이터의 짧은 관찰치이며 누수 부재 또는 장시간 안정성을 보증하지 않는다. 저장·삭제 정책이나 서버 한도는 바꾸지 않았다.
 
 Discover 추천 카드와 합성 테스트 영상 경로, Debug의 로컬 서버 영상 7개를 추가했다. 로컬 영상은 Android와 같은 파일명과 서버 경로를 사용하며, 개인 MP4는 저장소에 포함하지 않는다. UI 테스트의 동일 제목 선택 모호성을 고친 뒤 `/tmp/FanStagePhase3VideoUI2.log`, `/tmp/FanStagePhase3VideoUI2.xcresult`에서 PASS 1을 확인했다. 이 실행 이후 합성 테스트 영상 카드가 추가되어 최종 재검증이 필요하다.
+
+## 최종 회귀와 현재 상태
+
+최종 실행 코드 기준 `824a202`; 그 뒤 문서 커밋은 코드를 변경하지 않는다. 환경 Xcode 26.6, iPhone 17 Pro 시뮬레이터 iOS 26.5.
+
+| 명령 | 결과 | 로그·결과 |
+|---|---|---|
+| `FANSTAGE_DERIVED_DATA=/tmp/FanStagePhase3FinalDerived scripts/test-phase1b-sockets.sh` | 종료 0, PASS 25 / FAIL 0 / SKIP 4 | `/tmp/FanStagePhase3FinalSockets.log`, `/tmp/FanStagePhase1B.vNmMJB/SocketTests.xcresult`; 서버 2·HLS 1·관찰 1 미설정 |
+| `FANSTAGE_DERIVED_DATA=/tmp/FanStagePhase3FinalDerived FANSTAGE_TEST_SELECTION='-only-testing:FanStageUITests' scripts/test-local-chat.sh` | 종료 0, PASS 3 / FAIL 0 / SKIP 0 | `/tmp/FanStagePhase3FinalUIXcode.log`, `/tmp/FanStagePhase3FinalDerived/Logs/Test/Test-FanStage-2026.11.23_19-29-24-+0900.xcresult` |
+| `FANSTAGE_DERIVED_DATA=/tmp/FanStagePhase3FinalDerived scripts/test-local-chat.sh` | 종료 0, PASS 23 / FAIL 0 / SKIP 6 | `/tmp/FanStagePhase3FinalServerXcode.log`, `/tmp/FanStagePhase3FinalDerived/Logs/Test/Test-FanStage-2026.11.23_19-31-05-+0900.xcresult`; 소켓 fixture 4·HLS 1·관찰 1 미설정 |
+| `xcodebuild ... -only-testing:FanStageTests test` | 종료 0, PASS 21 / FAIL 0 / SKIP 8 | `/tmp/FanStagePhase3FinalUnit.log`, `/tmp/FanStagePhase3FinalUnit.xcresult`; 서버 2·소켓 fixture 4·HLS 1·관찰 1 미설정 |
+| `xcodebuild ... build`, `xcodebuild ... analyze` | 각각 종료 0, PASS | `/tmp/FanStagePhase3FinalBuild.log`, `/tmp/FanStagePhase3FinalAnalyze.log` |
+
+UI 검증에서 기존 조건을 완화하지 않고 동일 제목 선택 모호성만 수정했다. HTTP 지연 테스트는 서버에서 실제 요청을 보류한 뒤 취소·해제를 관측했으나, 취소된 클라이언트가 이전 응답을 실제로 수신했다고 주장하지 않는다. 120초 관찰은 장시간 누수 검증의 대체가 아니다. Android의 로딩·오류·빈 상태, 아티스트 상세 디자인, 재생 상태 및 일부 현지화 등은 여전히 미완료다. [기능 대조](../android-parity.md)
+
+**Phase 3: PARTIAL.** 테스트 DB 볼륨과 개인 미디어는 삭제하거나 저장소에 추가하지 않았다.

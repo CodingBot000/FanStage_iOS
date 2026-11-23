@@ -1,6 +1,14 @@
 import SwiftUI
 import AVKit
 
+enum DemoMedia {
+    static func url(for roomID: String) -> URL? {
+        let videos = ["studio-session": "demo-01.mp4", "sketch-break": "demo-02.mp4", "tabletop-night": "demo-03.mp4"]
+        guard let filename = videos[roomID] else { return nil }
+        return URL(string: "http://127.0.0.1:18765/demo-media/\(filename)")
+    }
+}
+
 struct ReplayView: View {
     let title: String
     var sourceURL: URL? = nil
@@ -87,6 +95,10 @@ struct PlaybackView: View {
             #if DEBUG
             DisclosureGroup("Video source") {
                 HStack { TextField("HLS or MP4 URL", text: $source).textInputAutocapitalization(.never).autocorrectionDisabled(); Button("Load") { if let url = URL(string: source), ["http", "https"].contains(url.scheme?.lowercased() ?? "") { session.load(url) } } }
+                if let artist, let url = DemoMedia.url(for: artist.roomID) {
+                    Button("Load local demo video") { session.load(url) }
+                    Text("Local videos require the demo media server on this device's loopback address.").font(.caption).foregroundStyle(.secondary)
+                }
             }.padding(.horizontal)
             #endif
             if let artist { LiveChatView(artist: artist, session: chat) } else { Spacer() }

@@ -3,9 +3,9 @@ import SwiftUI
 struct RootView: View {
     var body: some View {
         TabView {
-            NavigationStack { DiscoverView() }.tabItem { Label("Discover", systemImage: "sparkles") }
-            NavigationStack { CommunityView() }.tabItem { Label("Community", systemImage: "heart") }
-            NavigationStack { MediaView() }.tabItem { Label("Media", systemImage: "play.rectangle") }
+            NavigationStack { CatalogGate { artists in DiscoverView(artists: artists) } }.tabItem { Label("Discover", systemImage: "sparkles") }
+            NavigationStack { CatalogGate { artists in CommunityView(artists: artists) } }.tabItem { Label("Community", systemImage: "heart") }
+            NavigationStack { CatalogGate { artists in MediaView(artists: artists) } }.tabItem { Label("Media", systemImage: "play.rectangle") }
             NavigationStack { MessagesView() }.tabItem { Label("Messages", systemImage: "bubble.left.and.bubble.right") }
         }
     }
@@ -16,14 +16,15 @@ struct Artwork: View {
     var body: some View { Image("\(artist.image)_\(variant)").resizable().scaledToFill().clipped() }
 }
 struct DiscoverView: View {
+    let artists: [Artist]
     var body: some View {
         ScrollView { VStack(alignment: .leading, spacing: 20) {
             Text("Find your moment").font(.largeTitle.bold())
             Text("Meet your favorite artists, live and together.").foregroundStyle(.secondary)
             Text("Communities").font(.headline)
-            ScrollView(.horizontal, showsIndicators: false) { HStack { ForEach(Artist.all) { artist in NavigationLink { CommunityView(artist: artist) } label: { VStack { Artwork(artist: artist, variant: "cover").frame(width: 68, height: 68).clipShape(Circle()); Text(artist.name).font(.caption) }.foregroundStyle(.primary) } } } }
+            ScrollView(.horizontal, showsIndicators: false) { HStack { ForEach(artists) { artist in NavigationLink { CommunityView(artist: artist) } label: { VStack { Artwork(artist: artist, variant: "cover").frame(width: 68, height: 68).clipShape(Circle()); Text(artist.name).font(.caption) }.foregroundStyle(.primary) } } } }
             HStack { Text("LIVE NOW").font(.headline); Spacer(); Image(systemName: "dot.radiowaves.left.and.right").foregroundStyle(.red) }
-            ForEach(Artist.all) { artist in
+            ForEach(artists) { artist in
                 NavigationLink { LiveView(artist: artist) } label: {
                     VStack(alignment: .leading, spacing: 8) {
                         Artwork(artist: artist).frame(height: 185).clipShape(RoundedRectangle(cornerRadius: 18))
@@ -38,7 +39,7 @@ struct DiscoverView: View {
             } label: { Label("Benchmark · test video", systemImage: "waveform.path.ecg") }
             Text("Made for your moment").font(.title2.bold())
             Text("Discover stories from artists you love.").foregroundStyle(.secondary)
-            ScrollView(.horizontal, showsIndicators: false) { HStack { ForEach(Artist.all) { artist in
+            ScrollView(.horizontal, showsIndicators: false) { HStack { ForEach(artists) { artist in
                 NavigationLink { LiveView(artist: artist) } label: { VStack(alignment: .leading) { Artwork(artist: artist, variant: "cover").frame(width: 150, height: 110).clipShape(RoundedRectangle(cornerRadius: 12)); Text(LocalizedStringKey(artist.roomTitle)).font(.headline); Text(artist.name).font(.caption) }.foregroundStyle(.primary).frame(width: 150, alignment: .leading) }
             } } }
         }.padding(20) }.background(Color.canvas).navigationTitle("FanStage")
@@ -47,20 +48,26 @@ struct DiscoverView: View {
 struct CommunityView: View {
     @EnvironmentObject var store: FanStore
     var artist: Artist? = nil
+    var artists: [Artist] = Artist.all
     @State private var selectedTab = 0
+    private var visiblePosts: [Post] {
+        store.posts.filter { post in
+            artists.contains(where: { $0.id == post.artist.id }) && (artist == nil || post.artist.id == artist?.id)
+        }
+    }
     var body: some View {
         ScrollView { LazyVStack(spacing: 18) {
-            if artist == nil { ScrollView(.horizontal, showsIndicators: false) { HStack { ForEach(Artist.all) { item in NavigationLink(item.name) { CommunityView(artist: item) }.buttonStyle(.bordered) } } } }
+            if artist == nil { ScrollView(.horizontal, showsIndicators: false) { HStack { ForEach(artists) { item in NavigationLink(item.name) { CommunityView(artist: item) }.buttonStyle(.bordered) } } } }
             if artist != nil {
                 Picker("Community sections", selection: $selectedTab) { Text("Posts").tag(0); Text("Notices").tag(1) }.pickerStyle(.segmented)
             }
             if artist != nil && selectedTab == 1 {
                 VStack(alignment: .leading, spacing: 8) { Text("Welcome to the community").font(.headline); Text("This is a fictional community for the local demo.") }.frame(maxWidth: .infinity, alignment: .leading).padding().background(.white, in: RoundedRectangle(cornerRadius: 20))
             } else {
-                if store.posts.filter({ artist == nil || $0.artist.id == artist?.id }).isEmpty {
+                if visiblePosts.isEmpty {
                     Text("No posts yet.").foregroundStyle(.secondary).accessibilityIdentifier("community_empty")
                 }
-                ForEach(store.posts.filter { artist == nil || $0.artist.id == artist?.id }) { post in
+                ForEach(visiblePosts) { post in
                     NavigationLink { PostView(id: post.id) } label: { PostCard(post: post) }.buttonStyle(.plain)
                 }
             }
@@ -98,6 +105,7 @@ struct PostView: View {
     }
 }
 struct MediaView: View {
+    let artists: [Artist]
     @State private var filter = 0
     var body: some View {
         ScrollView { VStack(alignment: .leading, spacing: 20) {
@@ -115,7 +123,7 @@ struct MediaView: View {
                 }
             }
             #endif
-            if filter != 2 { ForEach(Artist.all) { artist in NavigationLink { LiveView(artist: artist) } label: {
+            if filter != 2 { ForEach(artists) { artist in NavigationLink { LiveView(artist: artist) } label: {
                 HStack { Artwork(artist: artist, variant: "cover").frame(width: 90, height: 90).clipShape(RoundedRectangle(cornerRadius: 12)); VStack(alignment: .leading) { Text(LocalizedStringKey(artist.roomTitle)).font(.headline); Text(artist.name).foregroundStyle(.secondary) }; Spacer(); Image(systemName: "play.circle") }.foregroundStyle(.primary)
             } } }
         }.padding(20) }.background(Color.canvas).navigationTitle("Media")

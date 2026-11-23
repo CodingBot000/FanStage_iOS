@@ -83,3 +83,7 @@
 "Welcome to the live chat!" = "라이브 채팅에 오신 것을 환영합니다!";
 "Buffering" = "버퍼링 중";
 "No posts yet." = "아직 게시물이 없습니다.";
+"Loading…" = "불러오는 중…";
+"Could not load content." = "콘텐츠를 불러오지 못했습니다.";
+"Try again" = "다시 시도";
+"Load local demo video" = "로컬 데모 영상 불러오기";

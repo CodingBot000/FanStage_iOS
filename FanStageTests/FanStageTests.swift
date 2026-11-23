@@ -505,4 +505,45 @@ import Darwin
         session.stop()
         XCTAssertFalse(session.isBuffering)
     }
+    func testCatalogLoaderFailureAndRetry() async {
+        var attempts = 0
+        let loader = CatalogLoader {
+            attempts += 1
+            if attempts == 1 { throw URLError(.cannotLoadFromNetwork) }
+            return Artist.all
+        }
+        await loader.load()
+        XCTAssertEqual(loader.state, .failed)
+        await loader.load()
+        XCTAssertEqual(loader.state, .ready(Artist.all))
+    }
+    func testCatalogLoaderIgnoresCancelledResult() async {
+        var continuation: CheckedContinuation<[Artist], Never>?
+        let loader = CatalogLoader { await withCheckedContinuation { continuation = $0 } }
+        let task = Task { await loader.load() }
+        while continuation == nil { await Task.yield() }
+        task.cancel()
+        continuation?.resume(returning: Artist.all)
+        await task.value
+        XCTAssertEqual(loader.state, .loading)
+    }
+    func testLiveRoomsMapToExistingLocalDemoVideos() {
+        XCTAssertEqual(DemoMedia.url(for: "studio-session")?.path, "/demo-media/demo-01.mp4")
+        XCTAssertEqual(DemoMedia.url(for: "sketch-break")?.path, "/demo-media/demo-02.mp4")
+        XCTAssertEqual(DemoMedia.url(for: "tabletop-night")?.path, "/demo-media/demo-03.mp4")
+        XCTAssertNil(DemoMedia.url(for: "benchmark"))
+    }
+    func testCatalogLoaderIgnoresOlderCompletedRequest() async {
+        var continuations: [CheckedContinuation<[Artist], Never>] = []
+        let loader = CatalogLoader { await withCheckedContinuation { continuations.append($0) } }
+        let first = Task { await loader.load() }
+        while continuations.count < 1 { await Task.yield() }
+        let second = Task { await loader.load() }
+        while continuations.count < 2 { await Task.yield() }
+        continuations[1].resume(returning: [Artist.all[1]])
+        await second.value
+        continuations[0].resume(returning: [Artist.all[0]])
+        await first.value
+        XCTAssertEqual(loader.state, .ready([Artist.all[1]]))
+    }
 }

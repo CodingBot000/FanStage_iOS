@@ -83,3 +83,7 @@
 "Welcome to the live chat!" = "Welcome to the live chat!";
 "Buffering" = "Buffering";
 "No posts yet." = "No posts yet.";
+"Loading…" = "Loading…";
+"Could not load content." = "Could not load content.";
+"Try again" = "Try again";
+"Load local demo video" = "Load local demo video";

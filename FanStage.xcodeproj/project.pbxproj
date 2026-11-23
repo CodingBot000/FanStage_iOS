@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		0384C1D51FE939B03496B922 /* FanStageApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55F00C9243CBC115604E0706 /* FanStageApp.swift */; };
+		05109494B4ED5D9A9F01CC97 /* CatalogLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00E60F0B3950C0EB697A70C /* CatalogLoader.swift */; };
 		0EF90FFD980C230958C075D4 /* FanStageUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3713C011C740DC6CC0BA772 /* FanStageUITests.swift */; };
 		10A327A129A7A3A37EC3EE8E /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2BE8EBAF241207E0B41DE418 /* Foundation.framework */; };
 		192F57FE7309EAA79071F1B4 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2BE8EBAF241207E0B41DE418 /* Foundation.framework */; };
@@ -60,6 +61,7 @@
 		7CA7AC070552FEA49F4C883D /* ChatTimeline.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ChatTimeline.swift; sourceTree = "<group>"; };
 		9CEDA070E9E398279F9E461F /* FanStageTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FanStageTests.swift; sourceTree = "<group>"; };
 		A0A31C01F496099CCEBA26BC /* en */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		B00E60F0B3950C0EB697A70C /* CatalogLoader.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CatalogLoader.swift; sourceTree = "<group>"; };
 		B33243D131785BBB1D59D891 /* FanStageUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FanStageUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		C1127ACB1BF95B818991FE66 /* ko */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/Localizable.strings; sourceTree = "<group>"; };
 		C3713C011C740DC6CC0BA772 /* FanStageUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FanStageUITests.swift; sourceTree = "<group>"; };
@@ -118,6 +120,7 @@
 				7CA7AC070552FEA49F4C883D /* ChatTimeline.swift */,
 				27F84D10B4969198BA322F6A /* ChatTransport.swift */,
 				15C500EB986A30EF9AC2DF6B /* URLSessionChatTransport.swift */,
+				B00E60F0B3950C0EB697A70C /* CatalogLoader.swift */,
 			);
 			name = FanStage;
 			path = FanStage;
@@ -309,6 +312,7 @@
 				9926498014D5CF7E707EE77A /* ChatTimeline.swift in Sources */,
 				A3F9F025CBC73C7E56256BCE /* ChatTransport.swift in Sources */,
 				97459F9949676B3C1E082868 /* URLSessionChatTransport.swift in Sources */,
+				05109494B4ED5D9A9F01CC97 /* CatalogLoader.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

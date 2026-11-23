@@ -45,6 +45,7 @@ import Darwin
         XCTAssertEqual(session.speed, 1.5)
         session.stop()
         XCTAssertNil(session.player.currentItem)
+        XCTAssertFalse(session.isBuffering)
     }
     func testLocalServerIntegrationWhenConfigured() async throws {
         let environment = ProcessInfo.processInfo.environment
@@ -492,5 +493,16 @@ import Darwin
         }
         chat.stop()
         print("PHASE3_LIFECYCLE duration=\(Int(Date().timeIntervalSince(started))) cycles=\(cycles) initial_bytes=\(initial) final_bytes=\(residentBytes()) peak_bytes=\(peak)")
+    }
+    func testReplacingFailedPlaybackDoesNotSurfaceStaleError() async throws {
+        let session = PlaybackSession()
+        let video = try XCTUnwrap(Bundle.main.url(forResource: "demo", withExtension: "mp4"))
+        session.load(try XCTUnwrap(URL(string: "http://127.0.0.1:1/missing.mp4")))
+        session.load(video)
+        for _ in 0..<100 where session.player.currentItem?.status != .readyToPlay { try await Task.sleep(nanoseconds: 20_000_000) }
+        XCTAssertEqual(session.player.currentItem?.status, .readyToPlay)
+        XCTAssertNil(session.error)
+        session.stop()
+        XCTAssertFalse(session.isBuffering)
     }
 }

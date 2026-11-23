@@ -28,7 +28,7 @@ struct DiscoverView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Artwork(artist: artist).frame(height: 185).clipShape(RoundedRectangle(cornerRadius: 18))
                         HStack { Text("LIVE").font(.caption.bold()).foregroundStyle(.red); Text(artist.name).foregroundStyle(.secondary) }
-                        Text(artist.roomTitle).font(.headline).foregroundStyle(.primary)
+                        Text(LocalizedStringKey(artist.roomTitle)).font(.headline).foregroundStyle(.primary)
                     }
                 }.buttonStyle(.plain)
             }
@@ -39,7 +39,7 @@ struct DiscoverView: View {
             Text("Made for your moment").font(.title2.bold())
             Text("Discover stories from artists you love.").foregroundStyle(.secondary)
             ScrollView(.horizontal, showsIndicators: false) { HStack { ForEach(Artist.all) { artist in
-                NavigationLink { LiveView(artist: artist) } label: { VStack(alignment: .leading) { Artwork(artist: artist, variant: "cover").frame(width: 150, height: 110).clipShape(RoundedRectangle(cornerRadius: 12)); Text(artist.roomTitle).font(.headline); Text(artist.name).font(.caption) }.foregroundStyle(.primary).frame(width: 150, alignment: .leading) }
+                NavigationLink { LiveView(artist: artist) } label: { VStack(alignment: .leading) { Artwork(artist: artist, variant: "cover").frame(width: 150, height: 110).clipShape(RoundedRectangle(cornerRadius: 12)); Text(LocalizedStringKey(artist.roomTitle)).font(.headline); Text(artist.name).font(.caption) }.foregroundStyle(.primary).frame(width: 150, alignment: .leading) }
             } } }
         }.padding(20) }.background(Color.canvas).navigationTitle("FanStage")
     }
@@ -57,6 +57,9 @@ struct CommunityView: View {
             if artist != nil && selectedTab == 1 {
                 VStack(alignment: .leading, spacing: 8) { Text("Welcome to the community").font(.headline); Text("This is a fictional community for the local demo.") }.frame(maxWidth: .infinity, alignment: .leading).padding().background(.white, in: RoundedRectangle(cornerRadius: 20))
             } else {
+                if store.posts.filter({ artist == nil || $0.artist.id == artist?.id }).isEmpty {
+                    Text("No posts yet.").foregroundStyle(.secondary).accessibilityIdentifier("community_empty")
+                }
                 ForEach(store.posts.filter { artist == nil || $0.artist.id == artist?.id }) { post in
                     NavigationLink { PostView(id: post.id) } label: { PostCard(post: post) }.buttonStyle(.plain)
                 }
@@ -89,6 +92,8 @@ struct PostView: View {
                 ForEach(Array(post.comments.enumerated()), id: \.offset) { _, comment in Text(comment) }
                 HStack { TextField("Add a comment", text: $text); Button("Send") { store.comment(id, text: text); text = "" } }
             }.padding() }.navigationTitle("Post")
+        } else {
+            Text("No posts yet.").foregroundStyle(.secondary).navigationTitle("Post")
         }
     }
 }
@@ -111,7 +116,7 @@ struct MediaView: View {
             }
             #endif
             if filter != 2 { ForEach(Artist.all) { artist in NavigationLink { LiveView(artist: artist) } label: {
-                HStack { Artwork(artist: artist, variant: "cover").frame(width: 90, height: 90).clipShape(RoundedRectangle(cornerRadius: 12)); VStack(alignment: .leading) { Text(artist.roomTitle).font(.headline); Text(artist.name).foregroundStyle(.secondary) }; Spacer(); Image(systemName: "play.circle") }.foregroundStyle(.primary)
+                HStack { Artwork(artist: artist, variant: "cover").frame(width: 90, height: 90).clipShape(RoundedRectangle(cornerRadius: 12)); VStack(alignment: .leading) { Text(LocalizedStringKey(artist.roomTitle)).font(.headline); Text(artist.name).foregroundStyle(.secondary) }; Spacer(); Image(systemName: "play.circle") }.foregroundStyle(.primary)
             } } }
         }.padding(20) }.background(Color.canvas).navigationTitle("Media")
     }
@@ -119,7 +124,7 @@ struct MediaView: View {
 struct MessagesView: View {
     @EnvironmentObject var store: FanStore
     var body: some View { List(Artist.all) { artist in NavigationLink { ConversationView(artist: artist) } label: {
-        HStack { Artwork(artist: artist, variant: "cover").frame(width: 56, height: 56).clipShape(Circle()); VStack(alignment: .leading) { Text(artist.name).font(.headline); Text(store.conversations[artist.id]?.last?.text ?? "Welcome to our space!").foregroundStyle(.secondary) }; Spacer(); if store.unreadArtists.contains(artist.id) { Text("Unread").font(.caption).foregroundStyle(Color.plum) } }
+        HStack { Artwork(artist: artist, variant: "cover").frame(width: 56, height: 56).clipShape(Circle()); VStack(alignment: .leading) { Text(artist.name).font(.headline); Text(store.conversations[artist.id]?.last?.isOwn == false && store.conversations[artist.id]?.last?.text == "Welcome to our space!" ? String(localized: "Welcome to our space!") : (store.conversations[artist.id]?.last?.text ?? "")).foregroundStyle(.secondary) }; Spacer(); if store.unreadArtists.contains(artist.id) { Text("Unread").font(.caption).foregroundStyle(Color.plum) } }
     } }.navigationTitle("Messages") }
 }
 struct ConversationView: View {
@@ -128,7 +133,7 @@ struct ConversationView: View {
     @State private var text = ""
     var body: some View {
         ScrollView { LazyVStack(alignment: .leading, spacing: 12) { ForEach(store.conversations[artist.id] ?? []) { message in
-            HStack { if message.isOwn { Spacer() }; Text(message.text).padding(12).background(message.isOwn ? Color.plum.opacity(0.18) : Color.gray.opacity(0.12), in: RoundedRectangle(cornerRadius: 16)); if !message.isOwn { Spacer() } }
+            HStack { if message.isOwn { Spacer() }; Text(!message.isOwn && message.text == "Welcome to our space!" ? String(localized: "Welcome to our space!") : message.text).padding(12).background(message.isOwn ? Color.plum.opacity(0.18) : Color.gray.opacity(0.12), in: RoundedRectangle(cornerRadius: 16)); if !message.isOwn { Spacer() } }
         } }.padding() }.safeAreaInset(edge: .bottom) { HStack { TextField("Message", text: $text); Button("Send") { store.send(artist, text: text); text = "" } }.padding().background(.bar) }.navigationTitle(artist.name).navigationBarTitleDisplayMode(.inline).onAppear { store.markRead(artist) }
     }
 }

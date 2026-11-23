@@ -113,4 +113,16 @@ final class FanStageUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["pending reconnect"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["Delete"].exists)
     }
+    func testKoreanDemoContentAndPlayback() {
+        let app = XCUIApplication()
+        app.launchArguments += ["-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR"]
+        app.launch()
+        let live = app.staticTexts["스튜디오 라이브"].firstMatch
+        XCTAssertTrue(live.waitForExistence(timeout: 10))
+        live.tap()
+        XCTAssertTrue(app.staticTexts["라이브 채팅에 오신 것을 환영합니다!"].waitForExistence(timeout: 5))
+        app.navigationBars.buttons["뒤로"].tap()
+        app.tabBars.buttons["메시지"].tap()
+        XCTAssertTrue(app.staticTexts["우리의 공간에 오신 것을 환영해요!"].firstMatch.waitForExistence(timeout: 5))
+    }
 }

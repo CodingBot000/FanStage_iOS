@@ -15,23 +15,36 @@ struct LiveView: View {
 @MainActor final class PlaybackSession: ObservableObject {
     let player = AVPlayer()
     @Published var error: String?
+    @Published private(set) var isBuffering = false
     @Published var subtitles: [AVMediaSelectionOption] = []
     @Published var subtitleGroup: AVMediaSelectionGroup?
     @Published var selectedSubtitle = -1
     @Published var speed: Float = 1
     private var observation: NSKeyValueObservation?
+    private var playbackObservation: NSKeyValueObservation?
     private var item: AVPlayerItem?
     private var currentURL: URL?
     private var loadTask: Task<Void, Never>?
     func load(_ url: URL) {
-        loadTask?.cancel(); observation?.invalidate(); player.pause(); error = nil; subtitles = []; subtitleGroup = nil; selectedSubtitle = -1
+        loadTask?.cancel(); observation?.invalidate(); playbackObservation?.invalidate(); player.pause(); error = nil; isBuffering = false; subtitles = []; subtitleGroup = nil; selectedSubtitle = -1
         currentURL = url
         let asset = AVURLAsset(url: url); let next = AVPlayerItem(asset: asset); item = next
         observation = next.observe(\.status, options: [.initial, .new]) { [weak self] item, _ in
             let description = item.error?.localizedDescription
-            Task { @MainActor in if item.status == .failed { self?.error = description ?? "Playback failed" } }
+            Task { @MainActor in
+                guard let self, self.item === item else { return }
+                if item.status == .failed { self.error = description ?? String(localized: "Playback failed"); self.isBuffering = false }
+            }
         }
-        player.replaceCurrentItem(with: next); player.playImmediately(atRate: speed)
+        player.replaceCurrentItem(with: next)
+        playbackObservation = player.observe(\.timeControlStatus, options: [.initial, .new]) { [weak self, weak next] observed, _ in
+            let waiting = observed.timeControlStatus == .waitingToPlayAtSpecifiedRate
+            Task { @MainActor in
+                guard let self, let next, self.item === next, self.error == nil else { return }
+                self.isBuffering = waiting
+            }
+        }
+        player.playImmediately(atRate: speed)
         loadTask = Task {
             do {
                 let group = try await asset.loadMediaSelectionGroup(for: .legible)
@@ -48,7 +61,7 @@ struct LiveView: View {
         item.select(index == -1 ? nil : subtitles[index], in: group); selectedSubtitle = index
     }
     func setBitrate(_ value: Double) { item?.preferredPeakBitRate = value }
-    func stop() { loadTask?.cancel(); observation?.invalidate(); observation = nil; player.pause(); player.replaceCurrentItem(with: nil); item = nil }
+    func stop() { loadTask?.cancel(); observation?.invalidate(); playbackObservation?.invalidate(); observation = nil; playbackObservation = nil; item = nil; isBuffering = false; player.pause(); player.replaceCurrentItem(with: nil) }
 }
 struct PlaybackView: View {
     let title: String
@@ -68,7 +81,8 @@ struct PlaybackView: View {
         VStack(alignment: .leading, spacing: 12) {
             VideoPlayer(player: session.player).frame(height: 230).background(.black)
                 .overlay(alignment: .topTrailing) { Button { expanded = true } label: { Image(systemName: "arrow.up.left.and.arrow.down.right").padding(10).background(.ultraThinMaterial, in: Circle()) }.padding(8).accessibilityLabel("Full screen") }
-            HStack { Text(title).font(.title2.bold()); Spacer(); Button { showSettings = true } label: { Image(systemName: "gearshape") }.accessibilityLabel("Playback settings") }.padding(.horizontal)
+            HStack { Text(LocalizedStringKey(title)).font(.title2.bold()); Spacer(); Button { showSettings = true } label: { Image(systemName: "gearshape") }.accessibilityLabel("Playback settings") }.padding(.horizontal)
+            if session.isBuffering { HStack { ProgressView(); Text("Buffering") }.padding(.horizontal).accessibilityIdentifier("playback_buffering") }
             if let error = session.error { HStack { Text(error); Button("Retry") { session.retry() } }.padding(.horizontal) }
             #if DEBUG
             DisclosureGroup("Video source") {

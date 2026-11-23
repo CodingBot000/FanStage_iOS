@@ -71,6 +71,6 @@ struct LiveChatView: View {
         } message: { Text("This message may have been delivered. Discarding it removes the local retry state.") }
     }
     private var demoRows: some View {
-        ForEach(demo) { message in HStack(alignment: .top) { Text(message.isOwn ? "You" : artist.name).bold(); Text(message.text); Spacer() } }
+        ForEach(demo) { message in HStack(alignment: .top) { Text(message.isOwn ? "You" : artist.name).bold(); Text(!message.isOwn && message.text == "Welcome to the live chat!" ? String(localized: "Welcome to the live chat!") : message.text); Spacer() } }
     }
 }

@@ -3,8 +3,9 @@ import AVKit
 
 struct ReplayView: View {
     let title: String
+    var sourceURL: URL? = nil
     @EnvironmentObject private var store: FanStore
-    var body: some View { PlaybackView(title: title, artist: nil, chat: store.chat(for: "replay")) }
+    var body: some View { PlaybackView(title: title, artist: nil, chat: store.chat(for: "replay"), initialURL: sourceURL) }
 }
 struct LiveView: View {
     let artist: Artist
@@ -56,6 +57,7 @@ struct PlaybackView: View {
     @Environment(\.dismiss) private var dismiss
     @StateObject private var session = PlaybackSession()
     @ObservedObject var chat: ChatSession
+    var initialURL: URL? = nil
     @State private var expanded = false
     @State private var confirmPendingExit = false
     @State private var showSettings = false
@@ -83,7 +85,7 @@ struct PlaybackView: View {
             } message: { Text("Pending messages remain available while the app is open, but are lost when it closes.") }
             .sheet(isPresented: $showSettings) { settings.presentationDetents([.medium, .large]) }
             .fullScreenCover(isPresented: $expanded) { ZStack(alignment: .topTrailing) { Color.black.ignoresSafeArea(); VideoPlayer(player: session.player); Button("Done") { expanded = false }.padding().background(.ultraThinMaterial, in: Capsule()).padding() } }
-            .onAppear { if session.player.currentItem == nil, let url = Bundle.main.url(forResource: "demo", withExtension: "mp4") { session.load(url) } }
+            .onAppear { if session.player.currentItem == nil, let url = initialURL ?? Bundle.main.url(forResource: "demo", withExtension: "mp4") { session.load(url) } }
             .onDisappear { if !expanded { session.stop(); chat.suspend() } }
             .onChange(of: scenePhase) { phase in
                 if phase != .active { session.player.pause(); chat.suspend() }

@@ -33,6 +33,14 @@ struct DiscoverView: View {
                 }.buttonStyle(.plain)
             }
             NavigationLink("Watch a replay") { ReplayView(title: "Replay") }.font(.headline)
+            NavigationLink {
+                LiveView(artist: Artist(id: "benchmark", name: "FanStage", image: "paper_lantern", roomID: "benchmark", roomTitle: "Synthetic test video"))
+            } label: { Label("Benchmark · test video", systemImage: "waveform.path.ecg") }
+            Text("Made for your moment").font(.title2.bold())
+            Text("Discover stories from artists you love.").foregroundStyle(.secondary)
+            ScrollView(.horizontal, showsIndicators: false) { HStack { ForEach(Artist.all) { artist in
+                NavigationLink { LiveView(artist: artist) } label: { VStack(alignment: .leading) { Artwork(artist: artist, variant: "cover").frame(width: 150, height: 110).clipShape(RoundedRectangle(cornerRadius: 12)); Text(artist.roomTitle).font(.headline); Text(artist.name).font(.caption) }.foregroundStyle(.primary).frame(width: 150, alignment: .leading) }
+            } } }
         }.padding(20) }.background(Color.canvas).navigationTitle("FanStage")
     }
 }
@@ -91,6 +99,17 @@ struct MediaView: View {
             Text("Videos & moments").font(.largeTitle.bold())
             Picker("Filter", selection: $filter) { Text("All").tag(0); Text("LIVE").tag(1); Text("Replay").tag(2) }.pickerStyle(.segmented)
             if filter != 1 { NavigationLink { ReplayView(title: "Replay") } label: { Label("Watch replay", systemImage: "play.circle.fill").font(.title2.bold()) } }
+            #if DEBUG
+            if filter != 1 {
+                Text("Local server video streaming").font(.headline)
+                Text("Local videos require the demo media server on this device's loopback address.").font(.caption).foregroundStyle(.secondary)
+                ForEach(1...7, id: \.self) { index in
+                    let name = String(format: "demo-%02d.mp4", index)
+                    let title = String(format: "Video %02d", index)
+                    NavigationLink { ReplayView(title: title, sourceURL: URL(string: "http://127.0.0.1:18765/demo-media/\(name)")) } label: { Label(title, systemImage: "play.rectangle").frame(maxWidth: .infinity, alignment: .leading) }
+                }
+            }
+            #endif
             if filter != 2 { ForEach(Artist.all) { artist in NavigationLink { LiveView(artist: artist) } label: {
                 HStack { Artwork(artist: artist, variant: "cover").frame(width: 90, height: 90).clipShape(RoundedRectangle(cornerRadius: 12)); VStack(alignment: .leading) { Text(artist.roomTitle).font(.headline); Text(artist.name).foregroundStyle(.secondary) }; Spacer(); Image(systemName: "play.circle") }.foregroundStyle(.primary)
             } } }

@@ -1,4 +1,5 @@
 import XCTest
+import Darwin
 @testable import FanStage
 
 @MainActor final class FanStageTests: XCTestCase {
@@ -463,5 +464,33 @@ import XCTest
         store.markRead(artist)
         XCTAssertFalse(store.unreadArtists.contains(artist.id))
         XCTAssertTrue(store.unreadArtists.contains(Artist.all[1].id))
+    }
+    func testLocalSocketLifecycleObservationWhenConfigured() async throws {
+        guard ProcessInfo.processInfo.environment["FANSTAGE_PHASE3_OBSERVE"] == "1" else { throw XCTSkip("Lifecycle observation not configured") }
+        let base = try fixtureURL()
+        let chat = ChatSession(room: "soak")
+        func residentBytes() -> UInt64 {
+            var info = mach_task_basic_info()
+            var count = mach_msg_type_number_t(MemoryLayout<mach_task_basic_info>.size / MemoryLayout<natural_t>.size)
+            let result = withUnsafeMutablePointer(to: &info) { ptr in
+                ptr.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { task_info(mach_task_self_, task_flavor_t(MACH_TASK_BASIC_INFO), $0, &count) }
+            }
+            return result == KERN_SUCCESS ? info.resident_size : 0
+        }
+        let started = Date()
+        let initial = residentBytes()
+        var peak = initial
+        var cycles = 0
+        while Date().timeIntervalSince(started) < 120 {
+            chat.connect(base: base, token: "fixture")
+            for _ in 0..<100 where chat.status != "Connected" { try await Task.sleep(nanoseconds: 20_000_000) }
+            XCTAssertEqual(chat.status, "Connected")
+            chat.suspend()
+            cycles += 1
+            peak = max(peak, residentBytes())
+            try await Task.sleep(nanoseconds: 500_000_000)
+        }
+        chat.stop()
+        print("PHASE3_LIFECYCLE duration=\(Int(Date().timeIntervalSince(started))) cycles=\(cycles) initial_bytes=\(initial) final_bytes=\(residentBytes()) peak_bytes=\(peak)")
     }
 }

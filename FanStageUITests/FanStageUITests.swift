@@ -6,7 +6,7 @@ final class FanStageUITests: XCTestCase {
         app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
         XCTAssertTrue(app.staticTexts["Find your moment"].waitForExistence(timeout: 10))
-        app.staticTexts["Studio session"].tap()
+        app.staticTexts["Studio session"].firstMatch.tap()
         XCTAssertTrue(app.navigationBars["LIVE"].waitForExistence(timeout: 5))
         let chatField = app.textFields["Message"]
         XCTAssertTrue(chatField.waitForExistence(timeout: 5))
@@ -25,6 +25,7 @@ final class FanStageUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Videos & moments"].waitForExistence(timeout: 5))
         app.buttons["Replay"].firstMatch.tap()
         XCTAssertTrue(app.buttons["Watch replay"].exists)
+        XCTAssertTrue(app.buttons["Video 01"].exists)
         app.tabBars.buttons["Messages"].tap()
         XCTAssertEqual(app.staticTexts.matching(identifier: "Unread").count, 3)
         app.cells.firstMatch.tap()
@@ -40,8 +41,8 @@ final class FanStageUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
-        XCTAssertTrue(app.staticTexts["Studio session"].waitForExistence(timeout: 10))
-        app.staticTexts["Studio session"].tap()
+        XCTAssertTrue(app.staticTexts["Studio session"].firstMatch.waitForExistence(timeout: 10))
+        app.staticTexts["Studio session"].firstMatch.tap()
         app.buttons["Chat settings"].tap()
         let toggle = app.switches["Local server"]
         XCTAssertTrue(toggle.waitForExistence(timeout: 5))
@@ -63,8 +64,8 @@ final class FanStageUITests: XCTestCase {
         app.launchEnvironment["FANSTAGE_UI_TEST_URL"] = url
         app.launchEnvironment["FANSTAGE_UI_TEST_TOKEN"] = token
         app.launch()
-        XCTAssertTrue(app.staticTexts["Studio session"].waitForExistence(timeout: 10))
-        app.staticTexts["Studio session"].tap()
+        XCTAssertTrue(app.staticTexts["Studio session"].firstMatch.waitForExistence(timeout: 10))
+        app.staticTexts["Studio session"].firstMatch.tap()
         app.buttons["Chat settings"].tap()
         let toggle = app.switches["Local server"]
         XCTAssertTrue(toggle.waitForExistence(timeout: 5))
@@ -108,7 +109,7 @@ final class FanStageUITests: XCTestCase {
         XCTAssertEqual(pending.identifier, reconnectID)
         app.navigationBars.buttons["Back"].tap()
         app.alerts["Pending messages"].buttons["Leave"].tap()
-        app.staticTexts["Studio session"].tap()
+        app.staticTexts["Studio session"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["pending reconnect"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["Delete"].exists)
     }

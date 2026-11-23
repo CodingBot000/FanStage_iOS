@@ -7,3 +7,9 @@
 장시간 자원 관찰과 화면 이관 전체 검증은 진행 중이다. 수행하지 않은 항목은 완료로 표기하지 않는다.
 
 Android 데이터와 화면 계약을 대조해 아티스트 커뮤니티의 게시물·공지 탭과 대화별 읽지 않음 표시를 추가했다. 읽음 상태는 기존 가상 데이터처럼 메모리에 보관한다. `testConversationReadStateIsScopedPerArtist` 및 기존 전체 단위 테스트: PASS 21 / FAIL 0 / SKIP 7, `/tmp/FanStagePhase3Unit.log`, `/tmp/FanStagePhase3Unit.xcresult`. `testTabsCommunityAndMessageFlow`는 공지 선택과 대화 진입 전후 읽지 않음 상태를 확인: PASS 1, `/tmp/FanStagePhase3UI.log`, `/tmp/FanStagePhase3UI.xcresult`. 두 실행은 소켓 fixture 없이 수행했다.
+
+추천 카드 추가 후 기존 UI 테스트가 동일한 `Studio session` 텍스트 두 개를 구분하지 못해 실패했다(`/tmp/FanStagePhase3VideoUI.log`, `/tmp/FanStagePhase3VideoUI.xcresult`). 기존 LIVE 카드 첫 항목을 명시적으로 선택하도록 테스트 쿼리를 조정해 재검증한다. 이 변경은 검증 조건을 삭제하지 않는다.
+
+`testLocalSocketLifecycleObservationWhenConfigured`는 루프백 WebSocket 연결·중단을 120초간 227회 반복했다. 테스트 프로세스 상주 메모리 최초 304,283,648바이트·최종 258,703,360바이트·관측 최대 317,014,016바이트. `/tmp/FanStagePhase3Observe.WS6hIr/xcodebuild.log`, `/tmp/FanStagePhase3Observe.WS6hIr/Observation.xcresult`. 이는 단일 시뮬레이터의 짧은 관찰치이며 누수 부재 또는 장시간 안정성을 보증하지 않는다. 저장·삭제 정책이나 서버 한도는 바꾸지 않았다.
+
+Discover 추천 카드와 합성 테스트 영상 경로, Debug의 로컬 서버 영상 7개를 추가했다. 로컬 영상은 Android와 같은 파일명과 서버 경로를 사용하며, 개인 MP4는 저장소에 포함하지 않는다. UI 테스트의 동일 제목 선택 모호성을 고친 뒤 `/tmp/FanStagePhase3VideoUI2.log`, `/tmp/FanStagePhase3VideoUI2.xcresult`에서 PASS 1을 확인했다. 이 실행 이후 합성 테스트 영상 카드가 추가되어 최종 재검증이 필요하다.

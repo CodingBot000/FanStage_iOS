@@ -69,3 +69,8 @@
 "Welcome to the community" = "커뮤니티에 오신 것을 환영합니다";
 "This is a fictional community for the local demo." = "이곳은 로컬 데모를 위한 가상 커뮤니티입니다.";
 "Unread" = "읽지 않음";
+"Made for your moment" = "당신을 위한 추천";
+"Discover stories from artists you love." = "좋아하는 아티스트의 이야기를 만나보세요.";
+"Local server video streaming" = "로컬 서버 영상 스트리밍";
+"Local videos require the demo media server on this device's loopback address." = "로컬 영상에는 이 기기의 루프백 주소로 연결되는 데모 서버가 필요합니다.";
+"Benchmark · test video" = "벤치마크용 · 테스트 영상";

@@ -433,4 +433,27 @@ import XCTest
         XCTAssertEqual(transport.connections.count, 1)
         XCTAssertEqual(chat.status, "Disconnected")
     }
+    func testRealHTTPDelayedResponseCannotAlterNewSessionWhenConfigured() async throws {
+        let base = try fixtureURL()
+        let chat = ChatSession(room: "httpdelay")
+        chat.connect(base: base, token: "fixture")
+        try await waitForCount("http_held", 1, at: base)
+        let oldRecovery = try XCTUnwrap(chat.recoveryTaskForTesting)
+        chat.connect(base: base, token: "fixture")
+        try await waitForCount("httpdelay", 2, at: base)
+        for _ in 0..<200 where !chat.messages.contains(where: { $0.text == "current" }) { try await Task.sleep(nanoseconds: 25_000_000) }
+        XCTAssertEqual(chat.messages.map(\.text), ["current"])
+        _ = try await URLSession.shared.data(from: base.appendingPathComponent("release/http"))
+        await oldRecovery.value
+        for _ in 0..<200 {
+            if try await fixtureCount("http_release_attempted", at: base) + fixtureCount("http_write_failed", at: base) > 0 { break }
+            try await Task.sleep(nanoseconds: 25_000_000)
+        }
+        let attempted = try await fixtureCount("http_release_attempted", at: base)
+        let failed = try await fixtureCount("http_write_failed", at: base)
+        XCTAssertEqual(attempted + failed, 1)
+        XCTAssertEqual(chat.messages.map(\.text), ["current"])
+        XCTAssertFalse(chat.gapUnresolved)
+        chat.stop()
+    }
 }

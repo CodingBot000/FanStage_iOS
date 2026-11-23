@@ -7,11 +7,12 @@ counts = {}
 lock = threading.Lock()
 release = threading.Event()
 drop = threading.Event()
+http_release = threading.Event()
 
 def frame(payload):
     data = json.dumps(payload).encode()
-    assert len(data) < 126
-    return b'\x81' + bytes([len(data)]) + data
+    if len(data) < 126: return b'\x81' + bytes([len(data)]) + data
+    return b'\x81\x7e' + struct.pack('!H', len(data)) + data
 
 class Handler(socketserver.BaseRequestHandler):
     def handle(self):
@@ -33,6 +34,19 @@ class Handler(socketserver.BaseRequestHandler):
                 return
             if path == '/release/delayed':
                 release.set(); sock.sendall(b'HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n'); return
+            if path == '/release/http':
+                http_release.set(); sock.sendall(b'HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n'); return
+            if path == '/rooms/httpdelay/messages':
+                with lock: counts['http_held'] = 1
+                http_release.wait(6)
+                row = {'roomId':'httpdelay','messageId':'old','clientMessageId':None,'serverSequence':1,'text':'stale','isOwn':False,'sentAt':'test'}
+                body = json.dumps([row]).encode()
+                try:
+                    sock.sendall(b'HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nConnection: close\r\nContent-Length: ' + str(len(body)).encode() + b'\r\n\r\n' + body)
+                    with lock: counts['http_release_attempted'] = 1
+                except OSError:
+                    with lock: counts['http_write_failed'] = 1
+                return
             if path == '/release/reset':
                 drop.set(); sock.sendall(b'HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n'); return
             room = path.rsplit('/', 1)[-1]
@@ -54,6 +68,10 @@ class Handler(socketserver.BaseRequestHandler):
             except OSError:
                 with lock: counts['delayed_write_failed'] = 1
                 return
+            if room == 'httpdelay':
+                sequence = 2 if attempt == 1 else 1
+                row = {'roomId':'httpdelay','messageId':str(sequence),'clientMessageId':None,'serverSequence':sequence,'text':'old-gap' if attempt == 1 else 'current','isOwn':False,'sentAt':'test'}
+                sock.sendall(frame({'type':'message','message':row}))
             if room == 'reset' and attempt == 6:
                 drop.wait(6)
                 return
